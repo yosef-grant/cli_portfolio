@@ -18,6 +18,8 @@
   --highlight-grey: #87888f;
   --cli-text: rgb(158, 158, 158);
   --cli-font-size: 1.5rem;
+  --main-taskbar-height: 25px;
+  --main-taskbar-padding: .25rem;
 }
 
 #cOuter {
@@ -41,6 +43,11 @@
   font-weight: 400;
   font-size: var(--cli-font-size);
   font-style: normal;
+
+  p {
+    margin-bottom: 6px;
+    line-height: 1.65rem;
+  }
 }
 
 #cInner input {
@@ -65,8 +72,6 @@
   margin: 10px 0;
 }
 
-
-
 #cInner .loading-bar {
   width: 100%;
   height: 22px;
@@ -76,6 +81,14 @@
     rgba(255, 255, 255, 1) 0%,
     rgba(0, 0, 0, 1) 0%
   );
+}
+
+#cInner .loading-status {
+  display: flex;
+  & span {
+    display: inline-block;
+
+  }
 }
 
 #main * {
@@ -100,6 +113,11 @@
   opacity: 0;
 }
 
+.display-window.close {
+  display: block;
+  animation: windowClose .2s linear forwards;
+}
+
 .display-window.open {
   display: block;
   animation: windowOpen 0.2s linear forwards;
@@ -118,7 +136,7 @@
   justify-content: space-between;
   align-items: center;
   background: var(--main-taskbar-blue);
-  height: 25px;
+  height: var(--main-taskbar-height);
   width: 100%;
   padding: 0.25rem;
   cursor: move;
@@ -196,9 +214,8 @@
 #mainContent {
   margin-top: 1px;
   width: 100%;
-  max-height: 90%;
+  height: calc(100% - var(--main-taskbar-height) - var(--main-taskbar-padding));
   background: white;
-  height: 300px;
   border: 1px solid var(--highlight-grey);
   overflow-y: auto;
 }
@@ -209,5 +226,14 @@
   }
   100% {
     opacity: 100;
+  }
+}
+
+@keyframes windowClose {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
   }
 }

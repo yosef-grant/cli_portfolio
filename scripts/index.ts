@@ -23,12 +23,23 @@ const focusInput = (): void => {
 const inputLib: InputModel[] = [
   {
     command: "about",
-    output: "Running ABOUT.exe",
+    output: "Running ABOUT.html",
   },
 ];
 
-const togglePrimaryInput = (): void => {
-  primaryInput.classList.toggle("hide");
+const togglePrimaryInput = (delay?: number): void => {
+  if (delay) {
+    setTimeout(() => {
+      primaryInput.classList.toggle("hide");
+    }, delay);
+  } else {
+    primaryInput.classList.toggle("hide");
+  }
+  if (!primaryInput.classList.contains("hide")) {
+    focusInput();
+  }
+
+  return;
 };
 
 const updateTrace = (val: string) => {
@@ -50,8 +61,16 @@ const runLoader = (value: ValidInput) => {
 
   const loadBarWrapper = document.createElement("div");
   const loadBarElem = document.createElement("div");
+
+  // * spinner contained inside loadBar
+  const loadBarSpinner = document.createElement("span");
+  loadBarSpinner.textContent = "/";
+
   const loadStatus = document.createElement("span");
+  loadStatus.classList.add("loading-status");
   loadStatus.textContent = "LOADING";
+  loadStatus.append(loadBarSpinner);
+
   loadBarElem.classList.add("loading-bar");
   loadBarWrapper.classList.add("loading-wrapper");
   loadBarWrapper.append(loadBarElem, loadStatus);
@@ -59,35 +78,90 @@ const runLoader = (value: ValidInput) => {
 
   // 2. animate random portions of the load using % gradients on the elem
   let percentage = 0;
+  let loadMsgOne = false;
+  let loadMsgTwo = false;
+  let loadMsgThree = false;
 
   let loadAnimation = setInterval(() => {
     const randomPercentage = Math.floor(Math.random() * (15 - 1 + 1) + 1);
 
-  
     console.log("random %: ", randomPercentage);
     if (percentage >= 100) {
       console.log("STOPPING ANIMATION");
       clearInterval(loadAnimation);
-      loadBarWrapper.removeChild(loadBarElem);
-      loadStatus.textContent = `${value.toUpperCase()}.html - Completed loading!`;
+      trace.removeChild(loadBarWrapper);
+      updateTrace(`${value.toUpperCase()}.html - Completed loading!`);
       setTimeout(() => {
         updateTrace("Running...");
         setTimeout(() => {
-          mainWindow.classList.add("open");
+          windowInit(value);
         }, 750);
       }, 250);
+    } else if (percentage + randomPercentage > 100) {
+      percentage += 100 - percentage;
     } else {
-      percentage + randomPercentage > 100
-        ? (percentage += 100 - percentage)
-        : (percentage += randomPercentage);
-      loadBarElem.style.background = `linear-gradient(
+      percentage += randomPercentage;
+      (percentage <= 20 && !loadMsgOne) && (updateTrace("Parsing markup..."), loadMsgOne = true);
+      ((percentage >= 50) && !loadMsgTwo) && (updateTrace("Applying styles..."), loadMsgTwo = true);
+      ((percentage >= 75)&& !loadMsgThree) && (updateTrace("Loading scripts..."), loadMsgThree = true);
+    }
+
+    loadBarElem.style.background = `linear-gradient(
     90deg,
     rgba(255, 255, 255, 1) ${percentage}%,
     rgba(0, 0, 0, 1) ${percentage}%
   )`;
-    }
   }, loadTimer / 15);
 };
+
+const fetchWindowContent = (category: ValidInput): string  =>{
+
+  const templates = document.querySelector("#templates") as HTMLDivElement;
+
+  const targetTemplate = templates.querySelector(`.template-${category}`) as HTMLDivElement;
+
+  return targetTemplate.innerHTML;
+ }
+
+const windowInit = (category: ValidInput): void => {
+  const taskbar = mainWindow.querySelector(".taskbar") as HTMLDivElement;
+  const windowTitle = taskbar.querySelector("#tbTitle") as HTMLSpanElement; // ! getElementById causes type error
+  const closeBtn = taskbar.querySelector(
+    "button#windowClose",
+  ) as HTMLButtonElement;
+
+  windowTitle.textContent = `${category}.html`;
+
+  const main = mainWindow.querySelector("#mainContent") as HTMLDivElement; 
+  
+  main.innerHTML = fetchWindowContent(category);
+  main.classList.toggle(category);
+
+  mainWindow.classList.add("open");
+
+  const handleExit = (): void => {
+    closeBtn.removeEventListener("click", handleExit);
+    updateTrace(`Terminating ${category.toUpperCase()}.html. Please wait...`);
+
+    setTimeout(() => {
+      mainWindow.classList.remove("open");
+      mainWindow.classList.add("close");
+      windowTitle.textContent = "";
+    }, 250);
+
+    setTimeout(() => {
+      mainWindow.classList.remove("close");
+      updateTrace(`${category.toUpperCase()}.html shut down successfully!`);
+    }, 500);
+    setTimeout(() => {
+      togglePrimaryInput();
+    }, 1000);
+  };
+  closeBtn.addEventListener("click", handleExit);
+
+  return;
+};
+
 
 const showWindow = (value: ValidInput) => {
   console.log("currently showing for ", value);

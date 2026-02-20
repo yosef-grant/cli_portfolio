@@ -19,14 +19,22 @@
       <div id="main" class="display-window">
         <div class="inner">
           <div class="taskbar">
-            <span>about.html</span>
-            <div class="controls"><button>X</button></div>
+            <span id="tbTitle"></span>
+            <div class="controls"><button id="windowClose">X</button></div>
           </div>
           <div id="mainContent"></div>
         </div>
       </div>
       <div id="cInner">
         <div id="trace" class="output">
+          <p>Press 7 to switch to easy mode</p>
+        </div> 
+        <div id="simpleMode">
+          <ol>
+            <li>About</li>
+            <li>Contact</li>
+          </ol>
+        </div>
         <input
           type="text"
           id="commandLine"
@@ -34,6 +42,30 @@
           spellcheck="off"
           class="output"
         />
+    </div>
+    <div id="templates" style="display: none;">
+      <div class="template-about">
+        <h2>About Me</h2>
+        <div class="profile">
+          <img src="#" alt="about-profile-img"/>
+          <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Quod earum dolore molestiae ipsa. Adipisci, reiciendis fugiat repellat, ad vitae corporis ab, maxime nemo ut recusandae cum dignissimos illo quisquam eveniet.</p>
+        </div>
+        <div>
+          <h3>Developer Experience</h3>
+        </div>
+        <div>
+          <h3>Core Competencies</h3>
+          <ul>
+            <li>HTML & CSS</li>
+            <li>Javascript</li>
+            <li>Typescript</li>
+            <li>React/Remix</li>
+            <li>Node.js</li>
+            <li>Shopify Liquid</li>
+            <li>Shopify Polaris</li>
+
+          </ul>
+        </div>
       </div>
     </div>
     <script src="./build/index.js"></script>

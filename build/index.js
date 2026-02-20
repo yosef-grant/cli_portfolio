@@ -12,11 +12,22 @@ var focusInput = function () {
 var inputLib = [
     {
         command: "about",
-        output: "Running ABOUT.exe",
+        output: "Running ABOUT.html",
     },
 ];
-var togglePrimaryInput = function () {
-    primaryInput.classList.toggle("hide");
+var togglePrimaryInput = function (delay) {
+    if (delay) {
+        setTimeout(function () {
+            primaryInput.classList.toggle("hide");
+        }, delay);
+    }
+    else {
+        primaryInput.classList.toggle("hide");
+    }
+    if (!primaryInput.classList.contains("hide")) {
+        focusInput();
+    }
+    return;
 };
 var updateTrace = function (val) {
     var x = document.createElement("p");
@@ -31,37 +42,81 @@ var runLoader = function (value) {
     // 1. display empty loading bar
     var loadBarWrapper = document.createElement("div");
     var loadBarElem = document.createElement("div");
+    // * spinner contained inside loadBar
+    var loadBarSpinner = document.createElement("span");
+    loadBarSpinner.textContent = "/";
     var loadStatus = document.createElement("span");
+    loadStatus.classList.add("loading-status");
     loadStatus.textContent = "LOADING";
+    loadStatus.append(loadBarSpinner);
     loadBarElem.classList.add("loading-bar");
     loadBarWrapper.classList.add("loading-wrapper");
     loadBarWrapper.append(loadBarElem, loadStatus);
     trace.append(loadBarWrapper);
     // 2. animate random portions of the load using % gradients on the elem
     var percentage = 0;
+    var loadMsgOne = false;
+    var loadMsgTwo = false;
+    var loadMsgThree = false;
     var loadAnimation = setInterval(function () {
         var randomPercentage = Math.floor(Math.random() * (15 - 1 + 1) + 1);
         console.log("random %: ", randomPercentage);
         if (percentage >= 100) {
             console.log("STOPPING ANIMATION");
             clearInterval(loadAnimation);
-            loadBarWrapper.removeChild(loadBarElem);
-            loadStatus.textContent = "".concat(value.toUpperCase(), ".html - Completed loading!");
+            trace.removeChild(loadBarWrapper);
+            updateTrace("".concat(value.toUpperCase(), ".html - Completed loading!"));
             setTimeout(function () {
                 updateTrace("Running...");
                 setTimeout(function () {
-                    mainWindow.classList.add("open");
+                    windowInit(value);
                 }, 750);
             }, 250);
         }
-        else {
-            percentage + randomPercentage > 100
-                ? (percentage += 100 - percentage)
-                : (percentage += randomPercentage);
-            loadBarElem.style.background = "linear-gradient(\n    90deg,\n    rgba(255, 255, 255, 1) ".concat(percentage, "%,\n    rgba(0, 0, 0, 1) ").concat(percentage, "%\n  )");
+        else if (percentage + randomPercentage > 100) {
+            percentage += 100 - percentage;
         }
+        else {
+            percentage += randomPercentage;
+            (percentage <= 20 && !loadMsgOne) && (updateTrace("Parsing markup..."), loadMsgOne = true);
+            ((percentage >= 50) && !loadMsgTwo) && (updateTrace("Applying styles..."), loadMsgTwo = true);
+            ((percentage >= 75) && !loadMsgThree) && (updateTrace("Loading scripts..."), loadMsgThree = true);
+        }
+        loadBarElem.style.background = "linear-gradient(\n    90deg,\n    rgba(255, 255, 255, 1) ".concat(percentage, "%,\n    rgba(0, 0, 0, 1) ").concat(percentage, "%\n  )");
     }, loadTimer / 15);
-    // 3. animation time must === loadTimer / 10
+};
+var fetchWindowContent = function (category) {
+    var templates = document.querySelector("#templates");
+    var targetTemplate = templates.querySelector(".template-".concat(category));
+    return targetTemplate.innerHTML;
+};
+var windowInit = function (category) {
+    var taskbar = mainWindow.querySelector(".taskbar");
+    var windowTitle = taskbar.querySelector("#tbTitle"); // ! getElementById causes type error
+    var closeBtn = taskbar.querySelector("button#windowClose");
+    windowTitle.textContent = "".concat(category, ".html");
+    var main = mainWindow.querySelector("#mainContent");
+    main.innerHTML = fetchWindowContent(category);
+    main.classList.toggle(category);
+    mainWindow.classList.add("open");
+    var handleExit = function () {
+        closeBtn.removeEventListener("click", handleExit);
+        updateTrace("Terminating ".concat(category.toUpperCase(), ".html. Please wait..."));
+        setTimeout(function () {
+            mainWindow.classList.remove("open");
+            mainWindow.classList.add("close");
+            windowTitle.textContent = "";
+        }, 250);
+        setTimeout(function () {
+            mainWindow.classList.remove("close");
+            updateTrace("".concat(category.toUpperCase(), ".html shut down successfully!"));
+        }, 500);
+        setTimeout(function () {
+            togglePrimaryInput();
+        }, 1000);
+    };
+    closeBtn.addEventListener("click", handleExit);
+    return;
 };
 var showWindow = function (value) {
     console.log("currently showing for ", value);
